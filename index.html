@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hong Kong Western Film Title Translations (1950–2025) | Corpus Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="badge-era">1950 – 2025 · 550 TITLES</span>
+        <h1 data-i18n="siteTitle">Hong Kong Western Film Title Translations</h1>
+        <p class="subtitle" data-i18n="siteSubtitle">
+          A diachronic corpus explorer of 550 Western film titles localized in Hong Kong across 75 years
+        </p>
+      </div>
+      <div class="header-controls">
+        <nav class="doc-tabs" aria-label="Project Sections">
+          <button type="button" class="doc-tab is-active" data-page="explorer" data-i18n="navExplorer">Explorer</button>
+          <button type="button" class="doc-tab" data-page="codebook" data-i18n="navCodebook">Codebook</button>
+          <button type="button" class="doc-tab" data-page="report" data-i18n="navReport">Learning Report</button>
+          <button type="button" class="doc-tab" data-page="ai" data-i18n="navAi">AI Use Declaration</button>
+        </nav>
+        <div class="lang-toggle" role="group" aria-label="Language Switch">
+          <button id="btn-lang-en" class="lang-btn active" data-lang="en">EN</button>
+          <button id="btn-lang-zh" class="lang-btn" data-lang="zh">繁中</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero KPIs -->
+    <section class="kpi-grid" aria-label="Key Corpus Metrics">
+      <div class="kpi-card">
+        <div class="kpi-value">550</div>
+        <div class="kpi-label" data-i18n="kpiTotal">Total Corpus Entries (500 Archive + 50 Famous)</div>
+      </div>
+      <div class="kpi-card accent-crimson">
+        <div class="kpi-value">70.5%</div>
+        <div class="kpi-label" data-i18n="kpiAdapt">Adaptation / Free Translation (388 Titles)</div>
+      </div>
+      <div class="kpi-card accent-gold">
+        <div class="kpi-value">1.4% → 37.7%</div>
+        <div class="kpi-label" data-i18n="kpiHybrid">Hybrid Title Surge (1950s vs. 2000s–2010s Peak)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">61</div>
+        <div class="kpi-label" data-i18n="kpiChecked">Human-Verified Entries (Incl. All 50 Famous)</div>
+      </div>
+    </section>
+
+    <div id="explorer-view">
+    <!-- Four perspectives: public, research users, origins, and method reflection -->
+    <section class="panel audience-panel">
+      <div class="panel-header">
+        <h2 data-i18n="audienceHeading">Explore by Perspective</h2>
+        <div class="tab-group" role="tablist" aria-label="Perspective">
+          <button id="tab-public" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="audience-content" data-audience="public" data-i18n="tabPublic">Film Fans & General Public</button>
+          <button id="tab-translator" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="audience-content" data-audience="translator" data-i18n="tabTranslator">Translators & Researchers</button>
+          <button id="tab-origins" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="audience-content" data-audience="origins" data-i18n="tabOrigins">Research Origins</button>
+          <button id="tab-method" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="audience-content" data-audience="method" data-i18n="tabMethod">Methodological Reflection</button>
+        </div>
+      </div>
+      <div id="audience-content" class="audience-body" role="tabpanel" aria-labelledby="tab-public" aria-live="polite"></div>
+    </section>
+
+    <!-- Four-Strategy Codebook -->
+    <section class="panel codebook-panel">
+      <div class="panel-header">
+        <h2 data-i18n="codebookHeading">Four-Category Translation Codebook</h2>
+        <span class="panel-hint" data-i18n="codebookHint">Click any strategy card to filter the corpus below</span>
+      </div>
+      <div class="codebook-grid" id="codebook-grid"></div>
+    </section>
+
+    <!-- Three Interactive D3.js Visualizations -->
+    <section class="viz-section">
+      <div class="section-title-row">
+        <h2 data-i18n="vizHeading">Interactive Corpus Visualizations</h2>
+        <button id="btn-reset-filters" class="btn-secondary" data-i18n="resetFilters">Reset All Filters</button>
+      </div>
+
+      <div class="viz-grid">
+        <!-- Chart 1 -->
+        <article class="panel viz-card viz-wide">
+          <div class="viz-header">
+            <div>
+              <h3 data-i18n="chart1Title">1. Strategy Evolution Across Decades (1950s–2020s)</h3>
+              <p class="viz-desc" data-i18n="chart1Desc">Percentage share of each translation strategy by decade. Click a decade bar to filter the explorer table.</p>
+            </div>
+            <div class="chart-mode-toggle">
+              <button id="btn-mode-pct" class="mini-btn active" data-i18n="modePct">% Share</button>
+              <button id="btn-mode-cnt" class="mini-btn" data-i18n="modeCnt">Count</button>
+            </div>
+          </div>
+          <div id="chart-decades" class="chart-container"></div>
+          <div id="legend-decades" class="chart-legend"></div>
+        </article>
+
+        <!-- Chart 2 -->
+        <article class="panel viz-card">
+          <div class="viz-header">
+            <div>
+              <h3 data-i18n="chart2Title">2. Archive Sample (1–500) vs. Famous Classics (501–550)</h3>
+              <p class="viz-desc" data-i18n="chart2Desc">Comparing strategy proportions between the 500-title baseline and 50 iconic releases.</p>
+            </div>
+          </div>
+          <div id="chart-famous" class="chart-container"></div>
+        </article>
+
+        <!-- Chart 3 -->
+        <article class="panel viz-card">
+          <div class="viz-header">
+            <div>
+              <h3 data-i18n="chart3Title">3. Chinese Character Length & Script Mix by Strategy</h3>
+              <p class="viz-desc" data-i18n="chart3Desc">Distribution of HK title length (CJK characters) across the 4 strategies. Click a dot to inspect that film.</p>
+            </div>
+          </div>
+          <div id="chart-length" class="chart-container"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Corpus Explorer: Search & Multi-Filter -->
+    <section class="panel explorer-panel" id="explorer-anchor">
+      <div class="panel-header">
+        <div>
+          <h2 data-i18n="explorerHeading">Bilingual Corpus Explorer</h2>
+          <p class="viz-desc" id="result-summary">Showing 550 of 550 entries</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group search-group">
+          <label for="search-input" data-i18n="labelSearch">Search English or HK Title</label>
+          <input type="text" id="search-input" placeholder="e.g., Barbie, Roman Holiday, 金枝玉葉, 007..." />
+        </div>
+        <div class="filter-group">
+          <label for="filter-category" data-i18n="labelCategory">Strategy</label>
+          <select id="filter-category">
+            <option value="ALL" data-i18n="optAllStrategies">All Strategies (550)</option>
+            <option value="Adaptation / Free Translation">Adaptation / Free Translation (388)</option>
+            <option value="Hybrid / Partial Translation">Hybrid / Partial Translation (94)</option>
+            <option value="Literal Translation">Literal Translation (58)</option>
+            <option value="Transliteration">Transliteration (10)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-decade" data-i18n="labelDecade">Decade</label>
+          <select id="filter-decade">
+            <option value="ALL" data-i18n="optAllDecades">All Decades (1950s–2020s)</option>
+            <option value="1950s">1950s</option>
+            <option value="1960s">1960s</option>
+            <option value="1970s">1970s</option>
+            <option value="1980s">1980s</option>
+            <option value="1990s">1990s</option>
+            <option value="2000s">2000s</option>
+            <option value="2010s">2010s</option>
+            <option value="2020s">2020s</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-subset" data-i18n="labelSubset">Subset / Verification</label>
+          <select id="filter-subset">
+            <option value="ALL" data-i18n="optAllSubsets">All Entries (550)</option>
+            <option value="FAMOUS" data-i18n="optFamous">Famous Examples (IDs 501–550)</option>
+            <option value="BASELINE" data-i18n="optBaseline">Archive Baseline (IDs 1–500)</option>
+            <option value="CHECKED" data-i18n="optChecked">Human Checked Only (61)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="corpus-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th data-i18n="colYear">Year</th>
+              <th data-i18n="colSource">Source Title (EN)</th>
+              <th data-i18n="colTarget">Hong Kong Title (繁中)</th>
+              <th data-i18n="colStrategy">Translation Strategy</th>
+              <th data-i18n="colStatus">Tags & Source</th>
+            </tr>
+          </thead>
+          <tbody id="corpus-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar" id="pagination-bar"></div>
+    </section>
+    </div>
+
+    <section id="panel-codebook" class="doc-panel" hidden aria-labelledby="doc-codebook-title">
+      <h2 id="doc-codebook-title" data-i18n="cbTitle">Codebook</h2>
+      <p class="doc-lead" data-i18n="cbLead">
+        Annotation definitions, dataset fields, and classification rules for Hong Kong translations of Western movie titles (1950–2025).
+      </p>
+
+      <h3 data-i18n="cbFieldsHeading">Dataset Fields</h3>
+      <div class="table-wrap">
+        <table id="schema-table" class="doc-table">
+          <thead>
+            <tr>
+              <th data-i18n="colField">Field</th>
+              <th data-i18n="colType">Type</th>
+              <th data-i18n="colAllowed">Allowed values / format</th>
+              <th data-i18n="colDesc">Description</th>
+              <th data-i18n="colExample">Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>id</code></td>
+              <td data-i18n="typeInteger">Integer</td>
+              <td data-i18n="allowedId">Unique integer from 1 to 550</td>
+              <td data-i18n="fId">Unique corpus identifier.</td>
+              <td><code>549</code></td>
+            </tr>
+            <tr>
+              <td><code>year</code></td>
+              <td data-i18n="typeInteger">Integer</td>
+              <td data-i18n="allowedYear">1950–2025</td>
+              <td data-i18n="fYear">Screening or release year represented by the Play It Again record.</td>
+              <td><code>2023</code></td>
+            </tr>
+            <tr>
+              <td><code>decade</code></td>
+              <td data-i18n="typeString">String</td>
+              <td><code>1950s</code> … <code>2020s</code></td>
+              <td data-i18n="fDecade">Decade derived from year and used for diachronic aggregation.</td>
+              <td><code>2020s</code></td>
+            </tr>
+            <tr>
+              <td><code>source_text</code></td>
+              <td data-i18n="typeString">String</td>
+              <td data-i18n="allowedSource">Non-empty Western film or television title</td>
+              <td data-i18n="fSource">Original Western film or television title.</td>
+              <td><code>BARBIE</code></td>
+            </tr>
+            <tr>
+              <td><code>target_text_hk</code></td>
+              <td data-i18n="typeString">String</td>
+              <td data-i18n="allowedTarget">Non-empty Hong Kong Chinese or bilingual release title</td>
+              <td data-i18n="fTarget">Official Hong Kong Chinese release title.</td>
+              <td><code>Barbie 芭比</code></td>
+            </tr>
+            <tr>
+              <td><code>category</code></td>
+              <td data-i18n="typeCategory">Category</td>
+              <td data-i18n="allowedCategory">One of the four exact strategy labels</td>
+              <td data-i18n="fCategory">Primary translation strategy assigned to the title pair.</td>
+              <td><code>Hybrid / Partial Translation</code></td>
+            </tr>
+            <tr>
+              <td><code>source_url</code></td>
+              <td data-i18n="typeUrl">URL</td>
+              <td><code>https://playitagain.info/site/…/</code></td>
+              <td data-i18n="fUrl">Direct Play It Again record supporting the title pair.</td>
+              <td><a href="https://playitagain.info/site/barbie/" target="_blank" rel="noopener">playitagain.info/site/barbie/</a></td>
+            </tr>
+            <tr>
+              <td><code>human_checked</code></td>
+              <td data-i18n="typeStatus">String / Status</td>
+              <td><code>yes</code> / <code>no</code></td>
+              <td data-i18n="fChecked">Records whether human verification is yes or no.</td>
+              <td><code>yes</code></td>
+            </tr>
+            <tr>
+              <td><code>is_famous_example</code></td>
+              <td data-i18n="typeBoolean">Boolean</td>
+              <td><code>true</code> / <code>false</code></td>
+              <td data-i18n="fSubset">Marks whether the row belongs to the 50 famous examples rather than the 500-entry archive baseline.</td>
+              <td><code>true</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 data-i18n="cbCatHeading">Translation Strategy Categories &amp; Decision Rules</h3>
+      <div class="table-wrap">
+        <table id="strategy-matrix" class="doc-table strategy-table">
+          <thead>
+            <tr>
+              <th data-i18n="colStrategyDoc">Strategy</th>
+              <th data-i18n="colDefinition">Definition</th>
+              <th data-i18n="colDecision">Decision criteria</th>
+              <th data-i18n="colExamples">Examples</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong data-i18n="catLitLabel">Literal Translation (直譯):</strong><span class="doc-count">58 · 10.5%</span></td>
+              <td data-i18n="catLit">Directly renders the semantic meaning of the source title without major idiomatic reframing or phonetic name borrowing.</td>
+              <td data-i18n="catLitDecision">Use when the central object, action, number, or relationship remains recognizable and no separate marketing or cultural replacement dominates.</td>
+              <td data-i18n="catLitExamples">Rear Window → 後窗; Twelfth Night → 第十二夜</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="catTranslitLabel">Transliteration (音譯):</strong><span class="doc-count">10 · 1.8%</span></td>
+              <td data-i18n="catTranslit">Represents names, terms, or titles primarily through Cantonese/Chinese phonetic approximation.</td>
+              <td data-i18n="catTranslitDecision">Use when sound is the main translation mechanism and no separately translated descriptive phrase or genre hook is added.</td>
+              <td data-i18n="catTranslitExamples">Avatar → 阿凡達; Oppenheimer → 奧本海默; Jane Eyre → 簡愛</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="catAdaptLabel">Adaptation / Free Translation (意譯 / 創譯):</strong><span class="doc-count">388 · 70.5%</span></td>
+              <td data-i18n="catAdapt">Recasts the title using cultural imagery, idioms, thematic hooks, or creative reinterpretation rather than literal word-for-word equivalence.</td>
+              <td data-i18n="catAdaptDecision">Use when a new idiom, genre promise, plot frame, or marketing concept replaces the source title's literal semantic center.</td>
+              <td data-i18n="catAdaptExamples">Roman Holiday → 金枝玉葉; Interstellar → 星際啟示錄; Chain Lightning → 征空噴射機</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="catHybridLabel">Hybrid / Partial Translation (混合譯法):</strong><span class="doc-count">94 · 17.1%</span></td>
+              <td data-i18n="catHybrid">Combines two approaches within one title, such as a phonetic name plus a descriptive phrase, or retained English words alongside Chinese text.</td>
+              <td data-i18n="catHybridDecision">Use when English letters, a brand, number, or phonetic component coexist with Chinese semantic material; this takes priority over pure transliteration.</td>
+              <td data-i18n="catHybridExamples">Barbie → Barbie 芭比; John Wick → 殺神 John Wick; E.T. → E.T. 外星人</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 data-i18n="cbStrategyDetailHeading">Operational Specifications &amp; Verified Examples</h3>
+      <div class="strategy-spec-grid">
+        <article class="strategy-spec">
+          <div class="strategy-spec-header">
+            <h4 data-i18n="catLitLabel">Literal Translation (直譯):</h4>
+            <span>58 · 10.5%</span>
+          </div>
+          <h5 data-i18n="specDefinition">Formal definition</h5>
+          <p data-i18n="catLit">Directly renders the semantic meaning of the source title without major idiomatic reframing or phonetic name borrowing.</p>
+          <h5 data-i18n="specInclude">Include when</h5>
+          <p data-i18n="catLitDecision">Use when the central object, action, number, or relationship remains recognizable and no separate marketing or cultural replacement dominates.</p>
+          <h5 data-i18n="specExclude">Exclude when</h5>
+          <p data-i18n="catLitExclude">The source's central semantic identity is replaced by an idiom or marketing frame, or a retained English or phonetic component is mixed with Chinese explanation.</p>
+          <h5 data-i18n="specExamples">Verified examples</h5>
+          <ul>
+            <li data-i18n="exLitOne">Rear Window → 《後窗》 — the spatial image remains direct.</li>
+            <li data-i18n="exLitTwo">Twelfth Night → 《第十二夜》 — the ordinal title is preserved.</li>
+            <li data-i18n="exLitThree">The Godfather → 《教父》 — the central role is transferred directly.</li>
+            <li data-i18n="exLitFour">Star Wars → 《星球大戰》 — both core referents remain recognizable.</li>
+          </ul>
+        </article>
+
+        <article class="strategy-spec">
+          <div class="strategy-spec-header">
+            <h4 data-i18n="catTranslitLabel">Transliteration (音譯):</h4>
+            <span>10 · 1.8%</span>
+          </div>
+          <h5 data-i18n="specDefinition">Formal definition</h5>
+          <p data-i18n="catTranslit">Represents names, terms, or titles primarily through Cantonese/Chinese phonetic approximation.</p>
+          <h5 data-i18n="specInclude">Include when</h5>
+          <p data-i18n="catTranslitDecision">Use when sound is the main translation mechanism and no separately translated descriptive phrase or genre hook is added.</p>
+          <h5 data-i18n="specExclude">Exclude when</h5>
+          <p data-i18n="catTranslitExclude">Meaningful translation, a separate Chinese genre phrase, or retained English mixed with semantic material outweighs the phonetic rendering.</p>
+          <h5 data-i18n="specExamples">Verified examples</h5>
+          <ul>
+            <li data-i18n="exTranslitOne">Avatar → 《阿凡達》 — the invented name is phonetically rendered.</li>
+            <li data-i18n="exTranslitTwo">Oppenheimer → 《奧本海默》 — the personal name remains sound-led.</li>
+            <li data-i18n="exTranslitThree">Titanic → 《鐵達尼號》 — the ship name is phonetically transferred.</li>
+            <li data-i18n="exTranslitFour">Jane Eyre → 《簡愛》 — a euphonic character rendering of the name.</li>
+          </ul>
+        </article>
+
+        <article class="strategy-spec">
+          <div class="strategy-spec-header">
+            <h4 data-i18n="catAdaptLabel">Adaptation / Free Translation (意譯 / 創譯):</h4>
+            <span>388 · 70.5%</span>
+          </div>
+          <h5 data-i18n="specDefinition">Formal definition</h5>
+          <p data-i18n="catAdapt">Reimagines, adapts, or adds a cultural, idiomatic, or marketing hook in Chinese that diverges from a literal rendering.</p>
+          <h5 data-i18n="specInclude">Include when</h5>
+          <p data-i18n="catAdaptDecision">Use when a new idiom, genre promise, plot frame, or marketing concept replaces the source title's literal semantic center.</p>
+          <h5 data-i18n="specExclude">Exclude when</h5>
+          <p data-i18n="catAdaptExclude">The core semantic image remains essentially direct, or phonetic or retained English material is paired with a separately translated Chinese component.</p>
+          <h5 data-i18n="specExamples">Verified examples</h5>
+          <ul>
+            <li data-i18n="exAdaptOne">Roman Holiday → 《金枝玉葉》 — an idiom of refinement replaces the holiday setting.</li>
+            <li data-i18n="exAdaptTwo">Interstellar → 《星際啟示錄》 — a science-fiction revelation frame is added.</li>
+            <li data-i18n="exAdaptThree">Chain Lightning → 《征空噴射機》 — the title is recast as an aviation adventure.</li>
+            <li data-i18n="exAdaptFour">The Terminator → 《未來戰士》 — the character becomes a futuristic action figure.</li>
+          </ul>
+        </article>
+
+        <article class="strategy-spec">
+          <div class="strategy-spec-header">
+            <h4 data-i18n="catHybridLabel">Hybrid / Partial Translation (混合譯法):</h4>
+            <span>94 · 17.1%</span>
+          </div>
+          <h5 data-i18n="specDefinition">Formal definition</h5>
+          <p data-i18n="catHybrid">Combines two approaches within one title, such as a phonetic name plus a descriptive phrase, or retained English words alongside Chinese text.</p>
+          <h5 data-i18n="specInclude">Include when</h5>
+          <p data-i18n="catHybridDecision">Use when English letters, a brand, number, or phonetic component coexist with Chinese semantic material; this takes priority over pure transliteration.</p>
+          <h5 data-i18n="specExclude">Exclude when</h5>
+          <p data-i18n="catHybridExclude">The title is purely phonetic with no semantic addition, entirely untranslated English, or a wholesale Chinese rewrite with no retained source-language form.</p>
+          <h5 data-i18n="specExamples">Verified examples</h5>
+          <ul>
+            <li data-i18n="exHybridOne">Barbie → 《Barbie 芭比》 — the English brand and Chinese phonetic rendering coexist.</li>
+            <li data-i18n="exHybridTwo">John Wick → 《殺神 John Wick》 — an action hook precedes the retained English name.</li>
+            <li data-i18n="exHybridThree">E.T. → 《E.T. 外星人》 — the acronym is retained with a Chinese semantic gloss.</li>
+            <li data-i18n="exHybridFour">Jurassic Park → 《侏羅紀公園》 — a transliterated franchise term is combined with a translated noun.</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 data-i18n="cbEdgeHeading">Boundary &amp; Edge-Case Rules</h3>
+      <ul class="doc-list">
+        <li><strong data-i18n="edgeOneLabel">Character name + descriptive tag:</strong> <span data-i18n="edgeOne">Classified as Hybrid / Partial Translation when a transliterated or English character name is paired with a meaningful descriptive phrase.</span></li>
+        <li><strong data-i18n="edgeTwoLabel">Retained English words:</strong> <span data-i18n="edgeTwo">Titles keeping English terms alongside Chinese equivalents are coded as Hybrid / Partial Translation unless the entire title is an untranslated English string.</span></li>
+        <li><strong data-i18n="edgeSubtitleLabel">Subtitle or colon extensions:</strong> <span data-i18n="edgeSubtitle">Subtitle material is assessed with the main title; a Chinese subtitle that reframes the film may support Adaptation, while retained source-language material may support Hybrid.</span></li>
+        <li><strong data-i18n="edgeReissueLabel">Re-release and version differences:</strong> <span data-i18n="edgeReissue">Festival, streaming, and restored-release labels remain part of the recorded target string; classification focuses on the title pair while acknowledging that platform additions may increase visible length.</span></li>
+        <li><strong data-i18n="edgeThreeLabel">AI versus manual review:</strong> <span data-i18n="edgeThree">Where automated or initial labels appeared ambiguous, the source record and the researcher's manual decision took precedence.</span></li>
+      </ul>
+    </section>
+
+    <section id="panel-report" class="doc-panel" hidden aria-labelledby="doc-report-title">
+      <h2 id="doc-report-title" data-i18n="rpTitle">Learning Report</h2>
+      <p class="doc-lead" data-i18n="rpLead">
+        A diachronic account of how Hong Kong audiences met Western cinema through Chinese release titles, from the post-war studio era to contemporary franchise and streaming releases.
+      </p>
+      <div class="report-layout">
+        <aside class="report-contents" aria-labelledby="report-contents-title">
+          <h3 id="report-contents-title" data-i18n="reportContents">Contents</h3>
+          <nav aria-label="Learning Report Contents">
+            <a href="#report-origin" data-i18n="reportOriginNav">Origin</a>
+            <a href="#report-background" data-i18n="reportBackgroundNav">Background</a>
+            <a href="#report-gap" data-i18n="reportGapNav">Gap</a>
+            <a href="#report-questions" data-i18n="reportQuestionsNav">Questions</a>
+            <a href="#report-method" data-i18n="reportMethodNav">Method</a>
+            <a href="#report-analysis" data-i18n="reportAnalysisNav">Analysis</a>
+            <a href="#report-conclusion" data-i18n="reportConclusionNav">Conclusion</a>
+            <a href="#report-reflection" data-i18n="reportReflectionNav">Reflection</a>
+            <a href="#report-references" data-i18n="reportReferencesNav">References</a>
+          </nav>
+        </aside>
+
+        <article class="report-body">
+          <section id="report-origin" class="report-section">
+            <h3 data-i18n="reportOriginTitle">Origin</h3>
+            <p data-i18n="reportOriginBody">
+              This project began with a simple viewing question: why can the same Western film sound poetic, comic, threatening, or conspicuously bilingual when it reaches Hong Kong in different decades? The interactive site turns that memory-based question into a 550-pair dataset and lets readers inspect the pattern rather than relying on isolated famous examples.
+            </p>
+          </section>
+
+          <section id="report-background" class="report-section">
+            <h3 data-i18n="reportBackgroundTitle">Background</h3>
+            <p data-i18n="reportBackgroundBody">
+              Hong Kong release titles sit between English-language marketing, Cantonese entertainment culture, and Chinese literary registers. Distributors have drawn on idioms, opera-like phrasing, genre language, transliterated names, and retained English brands, producing a bilingual naming ecology shaped by cinema, television, festivals, home video, and streaming.
+            </p>
+          </section>
+
+          <section id="report-gap" class="report-section">
+            <h3 data-i18n="reportGapTitle">Gap</h3>
+            <p data-i18n="reportGapBody">
+              Existing discussions often celebrate a handful of memorable translations or rely on impressionistic claims that one era was more creative than another. Few projects pair systematic coverage across decades with a documented codebook, a direct source URL for every row, separate archive and famous-title samples, and interactive views that let readers test those claims themselves.
+            </p>
+          </section>
+
+          <section id="report-questions" class="report-section">
+            <h3 data-i18n="reportQuestionsTitle">Questions</h3>
+            <ul class="doc-list">
+              <li data-i18n="reportQuestionOne">How did the distribution of the four translation strategies change across the 1950s–2020s?</li>
+              <li data-i18n="reportQuestionTwo">How does the 500-entry archival baseline differ from the 50 classic or widely recognized examples?</li>
+              <li data-i18n="reportQuestionThree">How do title length, subtitles, retained English, and bilingual phrasing change over time?</li>
+            </ul>
+          </section>
+
+          <section id="report-method" class="report-section">
+            <h3 data-i18n="reportMethodTitle">Method</h3>
+            <p data-i18n="reportMethodBody">
+              The corpus was collected from the Play It Again archive and organised into 500 baseline records plus 50 famous examples spanning 1950–2025. Each row records year, decade, English source title, Hong Kong Chinese title, one strategy category, sample status, human verification status, and a traceable source URL.
+            </p>
+            <div class="report-kpi-grid" aria-label="Corpus composition">
+              <div class="report-kpi-card">
+                <strong id="report-kpi-total">550</strong>
+                <span data-i18n="reportKpiTotalLabel">Total bilingual pairs</span>
+                <small data-i18n="reportKpiTotalDetail">Combined corpus after deduplication</small>
+              </div>
+              <div class="report-kpi-card">
+                <strong id="report-kpi-baseline">500</strong>
+                <span data-i18n="reportKpiBaselineLabel">Archival sample</span>
+                <small data-i18n="reportKpiBaselineIds">IDs 1–500</small>
+              </div>
+              <div class="report-kpi-card">
+                <strong id="report-kpi-famous">50</strong>
+                <span data-i18n="reportKpiFamousLabel">Famous examples</span>
+                <small data-i18n="reportKpiFamousIds">IDs 501–550</small>
+              </div>
+              <div class="report-kpi-card">
+                <strong id="report-kpi-span">1950–2025</strong>
+                <span data-i18n="reportKpiSpanLabel">Time span</span>
+                <small><span id="report-kpi-years">75</span> <span data-i18n="reportKpiYearsLabel">years</span> · <span id="report-kpi-checked">61</span> <span data-i18n="reportKpiCheckedLabel">human-checked</span></small>
+              </div>
+            </div>
+            <p data-i18n="reportMethodAudit">
+              Codex generated an initial category framework, followed by pilot testing on ambiguous titles, character-name hybrids, retained English, and subtitle-heavy names. A 10% human audit then reviewed 55 entries and found 3 errors (3/55); these were corrected, definitions were tightened, and 61 records are currently marked human_checked. Manual decisions take priority whenever an automated label conflicts with the source evidence.
+            </p>
+          </section>
+
+          <section id="report-analysis" class="report-section">
+            <h3 data-i18n="reportAnalysisTitle">Analysis</h3>
+            <div class="report-kpi-grid strategy-kpi-grid" aria-label="Strategy distribution">
+              <div class="report-kpi-card">
+                <strong id="report-kpi-literal">58</strong>
+                <span data-i18n="catLitLabel">Literal Translation (直譯):</span>
+                <small id="report-kpi-literal-share">10.5%</small>
+              </div>
+              <div class="report-kpi-card">
+                <strong id="report-kpi-translit">10</strong>
+                <span data-i18n="catTranslitLabel">Transliteration (音譯):</span>
+                <small id="report-kpi-translit-share">1.8%</small>
+              </div>
+              <div class="report-kpi-card">
+                <strong id="report-kpi-adapt">388</strong>
+                <span data-i18n="catAdaptLabel">Adaptation / Free Translation (意譯 / 創譯):</span>
+                <small id="report-kpi-adapt-share">70.5%</small>
+              </div>
+              <div class="report-kpi-card">
+                <strong id="report-kpi-hybrid">94</strong>
+                <span data-i18n="catHybridLabel">Hybrid / Partial Translation (混合譯法):</span>
+                <small id="report-kpi-hybrid-share">17.1%</small>
+              </div>
+            </div>
+            <h4 data-i18n="reportEvolutionTitle">Strategy evolution across decades</h4>
+            <p data-i18n="reportEvolutionBody">
+              Adaptation / Free Translation dominates the whole corpus at 388 of 550 titles (70.5%), but its decade share is not constant: it accounts for 84.1% in the 1950s, falls to 49.3% in the 2000s, and returns to 57.1% in the 2010s. Hybrid / Partial Translation moves in the opposite direction, rising from 1.4% in the 1950s to 37.7% in the 2000s, visible in Roman Holiday → 金枝玉葉, John Wick → 殺神 John Wick, and Barbie → Barbie 芭比.
+            </p>
+            <h4 data-i18n="reportSampleTitle">Archive baseline versus famous examples</h4>
+            <p data-i18n="reportSampleBody">
+              The baseline is more strongly adaptive: 362 of 500 titles (72.4%) are Adaptation / Free Translation, compared with 26 of 50 famous examples (52.0%). Among famous examples, literal and transliterated titles together account for 14 of 50 (28.0%), compared with 54 of 500 (10.8%) in the baseline, showing that canon selection can materially change the apparent balance of strategies.
+            </p>
+            <h4 data-i18n="reportLengthTitle">Chinese title length and structure</h4>
+            <p data-i18n="reportLengthBody">
+              The charted title-string length rises from a mean of 4.29 characters in the 1950s to 7.19 in the 2000s and 12.59 in the 2020s. The recent figure is affected by festival, streaming, and subtitle additions, while Hybrid titles have a much longer mean string length (9.78) than Adaptation titles (5.48), reflecting retained English names and explanatory Chinese material.
+            </p>
+            <h4 data-i18n="reportVizTitle">How the interactive views work</h4>
+            <div class="analysis-viz-grid">
+              <article class="analysis-viz-card">
+                <h5 data-i18n="chart1Title">1. Strategy Evolution Across Decades (1950s–2020s)</h5>
+                <p data-i18n="reportVizOne">This stacked chart asks how the four strategy shares shift by decade; clicking a decade bar sends that decade to the searchable table.</p>
+              </article>
+              <article class="analysis-viz-card">
+                <h5 data-i18n="chart2Title">2. Archive Sample (1–500) vs. Famous Classics (501–550)</h5>
+                <p data-i18n="reportVizTwo">This grouped chart compares baseline and famous-title proportions; clicking a category-and-sample bar filters both dimensions in the table.</p>
+              </article>
+              <article class="analysis-viz-card">
+                <h5 data-i18n="chart3Title">3. Hong Kong Title Length (Characters) Across Strategies</h5>
+                <p data-i18n="reportVizThree">This dot distribution reveals length and script-mix variation by strategy; clicking a film dot searches for that exact title.</p>
+              </article>
+              <article class="analysis-viz-card">
+                <h5 data-i18n="reportVizTableTitle">Searchable corpus table</h5>
+                <p data-i18n="reportVizTable">The table links aggregate patterns back to individual records through search, strategy, decade, sample/verification filters, source links, and 20-row pagination.</p>
+              </article>
+            </div>
+          </section>
+
+          <section id="report-conclusion" class="report-section">
+            <h3 data-i18n="reportConclusionTitle">Conclusion</h3>
+            <p data-i18n="reportConclusionBody">
+              Across 75 years, Hong Kong title translation remains strongly adaptive, but the form of adaptation changes: classical idioms and compact dramatic phrasing give way to genre hooks, bilingual brand recognition, and longer title strings. The project's value lies in making that long-term movement visible as measurable evidence while preserving the individual film titles, source links, and coding arguments behind every count.
+            </p>
+          </section>
+
+          <section id="report-reflection" class="report-section">
+            <h3 data-i18n="reportReflectionTitle">Reflection</h3>
+            <h4 data-i18n="reflectionLearnedTitle">What I learned</h4>
+            <p data-i18n="reflectionLearnedBody">The productive question shifted from “Is this translation faithful?” to “What observable lexical, phonetic, and cultural relationship connects the English and Chinese titles?” That change made disagreement productive because each label could be tied to visible evidence.</p>
+            <h4 data-i18n="reflectionDifficultTitle">What was most difficult</h4>
+            <p data-i18n="reflectionDifficultBody">The hardest task was defining non-overlapping rules for borderline titles, especially character names paired with genre tags or titles that mixed phonetic, English, and adaptive material. The project avoids guessing unrecorded distributor intentions and instead codes the observable title relationship.</p>
+            <h4 data-i18n="reflectionDifferentTitle">What I would do differently</h4>
+            <p data-i18n="reflectionDifferentBody">I would establish formal tie-breaking rules and inter-rater or sample validation earlier, then test the interface with both general moviegoers and translators before finalising the information architecture.</p>
+            <h4 data-i18n="reflectionAICanTitle">What AI could do</h4>
+            <p data-i18n="reflectionAICanBody">AI accelerated data structuring from spreadsheet to JSON, produced initial category suggestions, helped build D3.js visualizations and responsive front-end components, checked count consistency, and polished bilingual interface copy.</p>
+            <h4 data-i18n="reflectionAICannotTitle">What AI could not do</h4>
+            <p data-i18n="reflectionAICannotBody">AI could not reliably resolve Cantonese or cultural nuance, adjudicate borderline categories without human judgement, identify every misclassification in its own output, or take scholarly responsibility for the final interpretation.</p>
+            <p data-i18n="reportReflectionBody">
+              Coverage is uneven: the baseline contains 65–78 titles in most decades but only 44 in the 2020s, and the famous-title sample is deliberately selective rather than random. Border cases still require judgement, and the 10% audit's three errors show why source checking matters. Future work could broaden the archive, distinguish festival and streaming labels from the core title, add release context, and test inter-coder agreement.
+            </p>
+          </section>
+
+          <section id="report-references" class="report-section">
+            <h3 data-i18n="reportReferencesTitle">References</h3>
+            <ul class="reference-list">
+              <li><a href="https://playitagain.info/site/movies/1920/" target="_blank" rel="noopener">Play It Again</a><span data-i18n="refPlayItAgain">— primary archive used for title, year, and Hong Kong source records.</span></li>
+              <li>Vinay, J.-P., &amp; Darbelnet, J. (1958/1995). <em>Comparative Stylistics of French and English</em>.<span data-i18n="refTheory">— theoretical basis for direct, borrowing, and adaptation procedures.</span></li>
+              <li>Toury, G. (1995). <em>Descriptive Translation Studies and Beyond</em>.<span data-i18n="refNorms">— target-culture norms and descriptive translation research.</span></li>
+              <li>Venuti, L. (1995). <em>The Translator's Invisibility</em>.<span data-i18n="refDomestication">— domestication and target-audience orientation.</span></li>
+              <li><a href="https://d3js.org/" target="_blank" rel="noopener">D3.js</a><span data-i18n="refD3">— JavaScript library used for the interactive corpus charts.</span></li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-ai" class="doc-panel" hidden aria-labelledby="doc-ai-title">
+      <h2 id="doc-ai-title" data-i18n="aiTitle">AI Use Declaration</h2>
+      <p class="doc-lead" data-i18n="aiLead">
+        Transparent disclosure of how AI tools supported development and how human review governed the final work.
+      </p>
+
+      <h3 data-i18n="aiToolsHeading">Tools &amp; Tasks Supported by AI</h3>
+      <div class="table-wrap">
+        <table id="ai-tools-table" class="doc-table">
+          <thead>
+            <tr>
+              <th data-i18n="colTool">Tool</th>
+              <th data-i18n="colAITasks">Tasks supported</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Codex</strong></td>
+              <td data-i18n="aiCodexTasks">Front-end structure, HTML/CSS/JavaScript implementation, D3.js chart support, data-processing scripts, initial translation-category suggestions, and bilingual copy drafting.</td>
+            </tr>
+            <tr>
+              <td><strong>Gemini</strong></td>
+              <td data-i18n="aiGeminiTasks">Conversational brainstorming, wording review, explanation refinement, and comparative suggestions during the drafting process.</td>
+            </tr>
+            <tr>
+              <td data-i18n="aiClassificationTool">AI-assisted classification</td>
+              <td data-i18n="aiClassificationTasks">A first corpus-scale category pass was generated from initial rules. It functioned as a draft to be tested against examples, not as an authoritative final code.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 data-i18n="aiHumanHeading">Human Oversight &amp; Verification</h3>
+      <ul class="doc-list">
+        <li><strong data-i18n="aiHumanSourceLabel">Source confirmation:</strong> <span data-i18n="aiHumanSource">Play It Again records were checked for title accuracy, screening year, Hong Kong release title, and source_url traceability.</span></li>
+        <li><strong data-i18n="aiHumanCodebookLabel">Codebook ownership:</strong> <span data-i18n="aiHumanCodebook">The researcher established the four strategy definitions, priority rules, and boundary-case reasoning with concrete corpus examples.</span></li>
+        <li><strong data-i18n="aiHumanAuditLabel">Manual auditing:</strong> <span data-i18n="aiHumanAudit">A 10% audit reviewed 55 rows and corrected 3 errors (3/55); ambiguous categories were resolved through manual comparison with the archive record.</span></li>
+        <li><strong data-i18n="aiHumanDataLabel">Data and chart verification:</strong> <span data-i18n="aiHumanData">Counts, percentages, sample membership, title-length measures, chart interactions, and displayed labels were checked against the dataset.</span></li>
+        <li><strong data-i18n="aiHumanPublishLabel">Final design and publication:</strong> <span data-i18n="aiHumanPublish">Bilingual wording, layout clarity, navigation behavior, file compatibility, and the final published version were reviewed before submission.</span></li>
+      </ul>
+
+      <h3 data-i18n="aiExamplesHeading">Examples caught during human review</h3>
+      <ul class="doc-list">
+        <li data-i18n="aiExampleOne">Barbie → Barbie 芭比 retained the English brand and was confirmed as Hybrid / Partial Translation rather than a Chinese-only rendering.</li>
+        <li data-i18n="aiExampleTwo">Jane Eyre → 簡愛 was reviewed as a sound-led personal-name rendering and retained under Transliteration rather than treated as a literal semantic translation.</li>
+        <li data-i18n="aiExampleThree">The Lord of the Rings: The Fellowship of the Ring → 魔戒首部曲之魔戒現身 was checked as a commercial subtitle and franchise reframing, supporting Adaptation / Free Translation.</li>
+      </ul>
+      <p class="doc-callout" data-i18n="aiFinalStatement">
+        The researcher completed the final review and takes responsibility for the corpus selection, coding decisions, corrections, interpretation, presentation, and submitted work.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p data-i18n="footerText">
+        2026R1 Translation Technology in the Age of AI · Primary data sampled from the Play It Again archive (playitagain.info) and human-audited for bilingual corpus research.
+      </p>
+    </div>
+  </footer>
+
+  <div id="d3-tooltip" class="d3-tooltip" style="opacity: 0;"></div>
+  <script src="corpus-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
